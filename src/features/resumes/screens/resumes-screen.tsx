@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCreateResume } from "@/features/resumes/queries/create-resume";
 import { useDeleteResume } from "@/features/resumes/queries/delete-resume";
 import { useDuplicateResume } from "@/features/resumes/queries/duplicate-resume";
-import { useResumes } from "@/features/resumes/queries/get-resumes";
+import { useResumes } from "@/features/resumes/queries/get-all-resumes";
 import { useRenameResume } from "@/features/resumes/queries/rename-resume";
 import type { Resume } from "@/features/resumes/types/types";
 

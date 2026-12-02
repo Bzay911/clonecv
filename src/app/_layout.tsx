@@ -43,7 +43,17 @@ export default function RootLayout() {
                 name="resume/[id]"
                 options={{
                   headerShown: true,
+                        // headerTransparent: false,
                   title: "Resume",
+                  headerBackButtonDisplayMode: "minimal",
+                }}
+              />
+              <Stack.Screen
+                name="application/[id]"
+                options={{
+                  headerShown: true,
+                  // headerTransparent: false,
+                  title: "Application",
                   headerBackButtonDisplayMode: "minimal",
                 }}
               />
