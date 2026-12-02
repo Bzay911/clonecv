@@ -2,13 +2,15 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   Text,
   useColorScheme,
   View,
 } from "react-native";
 
-import { useApplications } from "@/features/applications/queries/get-applications";
+import { useApplications } from "@/features/applications/queries/get-all-applications";
 import type { Application } from "@/features/applications/types/types";
+import { Link } from "expo-router";
 
 const dateFormat = new Intl.DateTimeFormat("en-AU", {
   day: "numeric",
@@ -47,7 +49,8 @@ export default function ApplicationsScreen() {
         <View className="h-px bg-line dark:bg-line-dark" />
       )}
       renderItem={({ item }) => (
-        <View className="flex-row items-center gap-3 py-4">
+        <Link href={`/application/${item.id}`} asChild>
+       <Pressable className="flex-row items-center gap-3 py-4 active:opacity-70">
           <View className="h-10 w-10 items-center justify-center rounded-sm bg-sky-soft dark:bg-sky-soft-dark">
             <Ionicons
               name="briefcase-outline"
@@ -81,7 +84,8 @@ export default function ApplicationsScreen() {
           <Text className="shrink-0 text-xs text-ink-muted dark:text-ink-muted-dark">
             {dateFormat.format(new Date(item.createdAt))}
           </Text>
-        </View>
+        </Pressable>
+        </Link>
       )}
     />
   );

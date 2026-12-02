@@ -24,3 +24,16 @@ export type Application = {
   fitInsights: FitInsights | null;
   createdAt: string;
 };
+
+type ApplicationDocument = {
+  id: string;
+  name: string;
+  updatedAt: string;
+};
+
+export type ApplicationDetail = Omit<Application, "createdAt"> & {
+  errorMessage: string | null;
+  jobDescription: string;
+  resume: ApplicationDocument | null;
+  coverLetter: (ApplicationDocument & { body: string }) | null;
+};
