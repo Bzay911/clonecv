@@ -6,6 +6,7 @@ import {
     ActivityIndicator,
     Alert,
     FlatList,
+    KeyboardAvoidingView,
     Modal,
     Platform,
     Pressable,
@@ -203,11 +204,14 @@ export default function ResumesScreen() {
       <Modal
         visible={showInput}
         transparent
-        animationType="fade"
+        // animationType="fade"
         onRequestClose={closeInput}
       >
-        <View className="flex-1 justify-center bg-black/40 px-6">
-          <View className="gap-4 rounded-lg bg-white p-5 dark:bg-[#1C1C1E]">
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          className="flex-1 justify-end bg-black/40 px-6"
+        >
+          <View className="mb-4 gap-4 rounded-lg bg-white p-5 dark:bg-[#1C1C1E]">
             <Text className="text-lg font-bold text-black dark:text-white">
               {renamingId ? "Rename resume" : "New resume"}
             </Text>
@@ -249,7 +253,7 @@ export default function ResumesScreen() {
               </Pressable>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );

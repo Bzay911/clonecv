@@ -2,8 +2,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   ActivityIndicator,
   FlatList,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   Pressable,
   Text,
+  TextInput,
   useColorScheme,
   View,
 } from "react-native";
@@ -11,6 +15,8 @@ import {
 import { useApplications } from "@/features/applications/queries/get-all-applications";
 import type { Application } from "@/features/applications/types/types";
 import { Link } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useState } from "react";
 
 const dateFormat = new Intl.DateTimeFormat("en-AU", {
   day: "numeric",
@@ -19,6 +25,7 @@ const dateFormat = new Intl.DateTimeFormat("en-AU", {
 
 export default function ApplicationsScreen() {
   const dark = useColorScheme() === "dark";
+  const insets = useSafeAreaInsets();
   const {
     data: applications = [],
     error,
@@ -27,7 +34,16 @@ export default function ApplicationsScreen() {
     isRefetching,
   } = useApplications();
 
+  const [inputVisible, setInputVisible] = useState(false);
+  const [jobDescription, setJobDescription] = useState("");
+
+  function closeInput() {
+    setInputVisible(false);
+    setJobDescription("");
+  }
+
   return (
+    <>
     <FlatList<Application>
       data={applications}
       onRefresh={refetch}
@@ -88,5 +104,69 @@ export default function ApplicationsScreen() {
         </Link>
       )}
     />
+
+      <Pressable
+        onPress={() => setInputVisible(true)}
+        // Sit above the native tab bar, which covers the bottom of the screen and takes touches.
+        style={{ bottom: insets.bottom + 34 }}
+        className="absolute right-4 h-14 flex-row items-center gap-1.5 rounded-full bg-sky px-5 active:bg-sky-pressed dark:bg-sky-dark dark:active:bg-sky-pressed-dark"
+      >
+        <Ionicons name="add" size={22} color="#FFFFFF" />
+        <Text className="text-sm font-semibold text-on-sky dark:text-on-sky-dark">
+          Application
+        </Text>
+      </Pressable>
+
+      <Modal
+        visible={inputVisible}
+        transparent
+        animationType="none"
+        onRequestClose={closeInput}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          className="flex-1 justify-end bg-black/40 px-6"
+        >
+          <View className="mb-4 gap-4 rounded-lg bg-white p-5 dark:bg-[#1C1C1E]">
+            <Text className="text-lg font-bold text-black dark:text-white">
+              New application
+            </Text>
+            <TextInput
+              value={jobDescription}
+              onChangeText={setJobDescription}
+              accessibilityLabel="Job description"
+              autoFocus
+              multiline
+              textAlignVertical="top"
+              placeholder="Paste the full job description, including the title, company and requirements"
+              placeholderTextColor="#8E8E93"
+              className="min-h-28 max-h-48 rounded-md border border-line-strong px-3.5 py-3 text-sm text-black dark:border-line-strong-dark dark:text-white"
+            />
+            <View className="flex-row justify-end gap-2">
+              <Pressable
+                accessibilityRole="button"
+                onPress={closeInput}
+                className="px-4 py-2.5"
+              >
+                <Text className="text-sm font-semibold text-[#8E8E93]">
+                  Cancel
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ disabled: true }}
+                disabled
+                className="rounded-md bg-sky px-4 py-2.5 opacity-50 dark:bg-sky-dark"
+              >
+                <Text className="text-sm font-semibold text-on-sky dark:text-on-sky-dark">
+                  Generate
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    </>
+
   );
 }
