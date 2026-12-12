@@ -31,9 +31,29 @@ type ApplicationDocument = {
   updatedAt: string;
 };
 
+type ApplicationQuizQuestion = {
+  id: string;
+  question: string;
+  hint?: string;
+  type: "single" | "multi" | "text";
+  options?: string[];
+  allowCustom?: boolean;
+  placeholder?: string;
+};
+
+export type ApplicationQuizAnswer = {
+  questionId: string;
+  question: string;
+  type: ApplicationQuizQuestion["type"];
+  options: string[];
+  selected: string[];
+  custom?: string;
+};
+
 export type ApplicationDetail = Omit<Application, "createdAt"> & {
   errorMessage: string | null;
   jobDescription: string;
+  quizQuestions: ApplicationQuizQuestion[];
   resume: ApplicationDocument | null;
   coverLetter: (ApplicationDocument & { body: string }) | null;
 };

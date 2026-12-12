@@ -12,9 +12,10 @@ import {
   View,
 } from "react-native";
 
+import { useCreateApplication } from "@/features/applications/queries/create-application";
 import { useApplications } from "@/features/applications/queries/get-all-applications";
 import type { Application } from "@/features/applications/types/types";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState } from "react";
 
@@ -36,10 +37,26 @@ export default function ApplicationsScreen() {
 
   const [inputVisible, setInputVisible] = useState(false);
   const [jobDescription, setJobDescription] = useState("");
+  const createApplication = useCreateApplication();
+  const jobAd = jobDescription.trim();
+  const canSubmit = !!jobAd && !createApplication.isPending;
 
   function closeInput() {
     setInputVisible(false);
     setJobDescription("");
+    createApplication.reset();
+  }
+
+  function onSubmit() {
+    if (!canSubmit) return;
+
+    createApplication.mutate(jobAd, {
+      onSuccess: ({ id }) => {
+        console.log("Created application with id", id);
+        closeInput();
+        router.push(`/application/${id}`);
+      },
+    });
   }
 
   return (
@@ -121,7 +138,9 @@ export default function ApplicationsScreen() {
         visible={inputVisible}
         transparent
         animationType="none"
-        onRequestClose={closeInput}
+        onRequestClose={() => {
+          if (!createApplication.isPending) closeInput();
+        }}
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -134,6 +153,7 @@ export default function ApplicationsScreen() {
             <TextInput
               value={jobDescription}
               onChangeText={setJobDescription}
+              editable={!createApplication.isPending}
               accessibilityLabel="Job description"
               autoFocus
               multiline
@@ -142,9 +162,18 @@ export default function ApplicationsScreen() {
               placeholderTextColor="#8E8E93"
               className="min-h-28 max-h-48 rounded-md border border-line-strong px-3.5 py-3 text-sm text-black dark:border-line-strong-dark dark:text-white"
             />
+            {createApplication.error && (
+              <Text
+                accessibilityRole="alert"
+                className="text-xs text-rose-ink dark:text-rose-ink-dark"
+              >
+                {createApplication.error.message}
+              </Text>
+            )}
             <View className="flex-row justify-end gap-2">
               <Pressable
                 accessibilityRole="button"
+                disabled={createApplication.isPending}
                 onPress={closeInput}
                 className="px-4 py-2.5"
               >
@@ -154,12 +183,16 @@ export default function ApplicationsScreen() {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ disabled: true }}
-                disabled
-                className="rounded-md bg-sky px-4 py-2.5 opacity-50 dark:bg-sky-dark"
+                accessibilityState={{
+                  disabled: !canSubmit,
+                  busy: createApplication.isPending,
+                }}
+                disabled={!canSubmit}
+                onPress={onSubmit}
+                className={`rounded-md bg-sky px-4 py-2.5 dark:bg-sky-dark ${canSubmit ? "" : "opacity-50"}`}
               >
                 <Text className="text-sm font-semibold text-on-sky dark:text-on-sky-dark">
-                  Generate
+                  {createApplication.isPending ? "Generating…" : "Generate"}
                 </Text>
               </Pressable>
             </View>
@@ -167,6 +200,5 @@ export default function ApplicationsScreen() {
         </KeyboardAvoidingView>
       </Modal>
     </>
-
   );
 }
