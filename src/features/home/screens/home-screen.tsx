@@ -1,19 +1,35 @@
 import { Image } from "expo-image";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { JobDescriptionInput } from "@/features/applications/lib/job-description-input";
+import { useCreateApplication } from "@/features/applications/queries/create-application";
 
 export default function HomeScreen() {
   const [jobInput, setJobInput] = useState("");
+  const createApplication = useCreateApplication();
+  const jobAd = jobInput.trim();
+  const canSubmit = !!jobAd && !createApplication.isPending;
 
   const today = new Date().toLocaleDateString("en-AU", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
-  const canSubmit = jobInput.trim().length > 0;
+
+  function onSubmit() {
+    if (!canSubmit) return;
+
+    createApplication.mutate(jobAd, {
+      onSuccess: ({ id }) => {
+        setJobInput("");
+        router.push(`/application/${id}`);
+      },
+    });
+  }
 
   return (
     <SafeAreaView
@@ -65,27 +81,38 @@ export default function HomeScreen() {
             Paste a job ad and we&apos;ll tailor your resume and cover letter
             for you.
           </Text>
-          <TextInput
+          <JobDescriptionInput
             value={jobInput}
             onChangeText={setJobInput}
-            multiline
+            editable={!createApplication.isPending}
             numberOfLines={4}
-            textAlignVertical="top"
-            placeholder="Paste the full job description, inlcuding the title, company and requirements"
             placeholderClassName="text-ink-muted dark:text-ink-muted-dark"
-            className="min-h-28 rounded-md border border-line-strong bg-surface-raised px-3.5 py-3 text-sm text-ink dark:border-line-strong-dark dark:bg-surface-raised-dark dark:text-ink-dark"
+            className="bg-surface-raised text-ink dark:bg-surface-raised-dark dark:text-ink-dark"
           />
+          {createApplication.error && (
+            <Text
+              accessibilityRole="alert"
+              className="text-xs text-rose-ink dark:text-rose-ink-dark"
+            >
+              {createApplication.error.message}
+            </Text>
+          )}
         </View>
 
         <Pressable
           accessibilityRole="button"
+          accessibilityState={{
+            disabled: !canSubmit,
+            busy: createApplication.isPending,
+          }}
           disabled={!canSubmit}
+          onPress={onSubmit}
           className={`h-[52px] flex-row items-center justify-center gap-2 rounded-md bg-sky active:bg-sky-pressed dark:bg-sky-dark dark:active:bg-sky-pressed-dark ${
             canSubmit ? "" : "opacity-50"
           }`}
         >
           <Text className="text-sm font-semibold text-on-sky dark:text-on-sky-dark">
-            Generate
+            {createApplication.isPending ? "Generating…" : "Generate"}
           </Text>
           <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
         </Pressable>

@@ -7,11 +7,11 @@ import {
   Platform,
   Pressable,
   Text,
-  TextInput,
   useColorScheme,
   View,
 } from "react-native";
 
+import { JobDescriptionInput } from "@/features/applications/lib/job-description-input";
 import { useCreateApplication } from "@/features/applications/queries/create-application";
 import { useApplications } from "@/features/applications/queries/get-all-applications";
 import type { Application } from "@/features/applications/types/types";
@@ -150,17 +150,13 @@ export default function ApplicationsScreen() {
             <Text className="text-lg font-bold text-black dark:text-white">
               New application
             </Text>
-            <TextInput
+            <JobDescriptionInput
               value={jobDescription}
               onChangeText={setJobDescription}
               editable={!createApplication.isPending}
-              accessibilityLabel="Job description"
               autoFocus
-              multiline
-              textAlignVertical="top"
-              placeholder="Paste the full job description, including the title, company and requirements"
               placeholderTextColor="#8E8E93"
-              className="min-h-28 max-h-48 rounded-md border border-line-strong px-3.5 py-3 text-sm text-black dark:border-line-strong-dark dark:text-white"
+              className="max-h-48 text-black dark:text-white"
             />
             {createApplication.error && (
               <Text
