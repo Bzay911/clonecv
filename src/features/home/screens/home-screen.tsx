@@ -2,13 +2,15 @@ import { Image } from "expo-image";
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Colors } from "@/constants/theme";
 import { JobDescriptionInput } from "@/features/applications/lib/job-description-input";
 import { useCreateApplication } from "@/features/applications/queries/create-application";
 
 export default function HomeScreen() {
+  const colors = Colors[useColorScheme() === "dark" ? "dark" : "light"];
   const [jobInput, setJobInput] = useState("");
   const createApplication = useCreateApplication();
   const jobAd = jobInput.trim();
@@ -34,7 +36,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView
       edges={["top"]}
-      className="flex-1 bg-[#F2F2F7] dark:bg-surface-dark"
+      className="flex-1 bg-white dark:bg-black"
     >
       <ScrollView
         contentContainerClassName="gap-6 px-4 pb-8 pt-3"
@@ -47,7 +49,7 @@ export default function HomeScreen() {
             contentFit="contain"
             accessibilityLabel="CloneCV logo"
           />
-          <Text className="grow text-lg font-extrabold tracking-[-0.4px] text-ink dark:text-ink-dark">
+          <Text className="grow text-lg font-semibold text-ink dark:text-ink-dark">
             CloneCV
           </Text>
           <View className="h-8 justify-center rounded-full bg-surface-sunken px-3 dark:bg-surface-sunken-dark">
@@ -61,23 +63,23 @@ export default function HomeScreen() {
               className="h-11 w-11 items-center justify-center"
             >
               <View className="h-9 w-9 items-center justify-center rounded-full bg-navy">
-                <Ionicons name="person" size={18} color="#FFFFFF" />
+                <Ionicons name="person" size={18} color={colors.onNavy} />
               </View>
             </Pressable>
           </Link>
         </View>
 
         <View className="gap-1">
-          <Text className="text-xs tracking-[0.9px] text-ink-muted dark:text-ink-muted-dark">
+          <Text className="text-xs text-ink-muted dark:text-ink-muted-dark">
             {today}
           </Text>
-          <Text className="text-2xl font-bold tracking-[-0.6px] text-ink dark:text-ink-dark">
+          <Text className="text-2xl font-semibold text-ink dark:text-ink-dark">
             Where are you applying today?
           </Text>
         </View>
 
         <View className="gap-2">
-          <Text className="text-sm font-semibold text-ink dark:text-ink-dark">
+          <Text className="text-sm text-ink-muted dark:text-ink-muted-dark">
             Paste a job ad and we&apos;ll tailor your resume and cover letter
             for you.
           </Text>
@@ -114,12 +116,12 @@ export default function HomeScreen() {
           <Text className="text-sm font-semibold text-on-sky dark:text-on-sky-dark">
             {createApplication.isPending ? "Generating…" : "Generate"}
           </Text>
-          <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+          <Ionicons name="arrow-forward" size={18} color={colors.onSky} />
         </Pressable>
 
         <View className="gap-3">
           <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-bold tracking-[-0.2px] text-ink dark:text-ink-dark">
+            <Text className="text-lg font-semibold text-ink dark:text-ink-dark">
               Recent applications
             </Text>
             <Link href="/resumes" asChild>
@@ -132,15 +134,15 @@ export default function HomeScreen() {
           </View>
 
           {/* Placeholder until saved resumes are wired up. */}
-          <View className="items-center gap-1.5 rounded-lg border border-dashed border-line bg-surface-sunken px-4 py-7 dark:border-line-dark dark:bg-surface-sunken-dark">
-            <View className="mb-1.5 h-9 w-9 items-center justify-center rounded-[10px] bg-sky-soft dark:bg-sky-soft-dark">
+          <View className="items-center gap-1.5 rounded-md border border-dashed border-line bg-surface-raised px-4 py-7 dark:border-line-dark dark:bg-surface-raised-dark">
+            <View className="mb-1.5 h-9 w-9 items-center justify-center rounded-sm bg-sky-soft dark:bg-sky-soft-dark">
               <Ionicons
                 name="document-text-outline"
                 size={18}
-                color="#2563C9"
+                color={colors.sky}
               />
             </View>
-            <Text className="text-sm font-bold text-ink dark:text-ink-dark">
+            <Text className="text-sm font-semibold text-ink dark:text-ink-dark">
               No resumes yet
             </Text>
             <Text className="text-center text-xs text-ink-muted dark:text-ink-muted-dark">

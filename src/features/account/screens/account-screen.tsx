@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { Fragment, type ComponentProps, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
+import { Colors } from '@/constants/theme';
 import { useMe } from '@/features/account/queries';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { authClient } from '@/lib/auth-client';
@@ -23,8 +24,9 @@ const SECTIONS: { title: string; icon: IconName; value?: string }[][] = [
 ];
 
 export default function AccountScreen() {
-  const iconColor = useColorScheme() === 'dark' ? '#FFFFFF' : '#000000';
-  const mutedColor = '#8E8E93';
+  const isDark = useColorScheme() === 'dark';
+  const iconColor = Colors[isDark ? 'dark' : 'light'].sky;
+  const logoutIconColor = isDark ? '#FF95A6' : '#B3263E';
   const { data: session } = authClient.useSession();
   const { data: me } = useMe();
 
@@ -60,7 +62,7 @@ export default function AccountScreen() {
               {user?.email}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={mutedColor} />
+          <Ionicons name="chevron-forward" size={18} color={iconColor} />
         </Pressable>
       </Card>
 
@@ -87,7 +89,7 @@ export default function AccountScreen() {
                     {row.title === 'Plan' ? planLabel : row.value}
                   </Text>
                 )}
-                <Ionicons name="chevron-forward" size={18} color={mutedColor} />
+                <Ionicons name="chevron-forward" size={18} color={iconColor} />
               </Pressable>
             </Fragment>
           ))}
@@ -104,7 +106,7 @@ export default function AccountScreen() {
             ])
           }
           className="min-h-[52px] flex-row items-center gap-3 px-4 active:bg-[#E5E5EA] dark:active:bg-[#2C2C2E]">
-          <Ionicons name="log-out-outline" size={22} color={iconColor} />
+          <Ionicons name="log-out-outline" size={22} color={logoutIconColor} />
           <Text className="flex-1 text-sm text-black dark:text-white">Log out</Text>
         </Pressable>
       </Card>

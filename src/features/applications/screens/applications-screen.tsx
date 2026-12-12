@@ -76,15 +76,13 @@ export default function ApplicationsScreen() {
       }
       keyExtractor={(item) => item.id}
       contentInsetAdjustmentBehavior="automatic"
-      className="flex-1 bg-white dark:bg-black"
+      className="flex-1 bg-[#F2F2F7] dark:bg-black"
       contentContainerClassName="px-4 pb-28 pt-3"
-      ItemSeparatorComponent={() => (
-        <View className="h-px bg-line dark:bg-line-dark" />
-      )}
+      ItemSeparatorComponent={() => <View className="h-3" />}
       renderItem={({ item }) => (
         <Link href={`/application/${item.id}`} asChild>
-       <Pressable className="flex-row items-center gap-3 py-4 active:opacity-70">
-          <View className="h-10 w-10 items-center justify-center rounded-sm bg-sky-soft dark:bg-sky-soft-dark">
+       <Pressable className="flex-row items-center gap-3 rounded-lg bg-white px-4 py-4 active:opacity-70 dark:bg-[#1C1C1E]">
+          <View className="h-10 w-10 items-center justify-center">
             <Ionicons
               name="briefcase-outline"
               size={20}
