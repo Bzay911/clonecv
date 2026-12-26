@@ -62,8 +62,8 @@ export default function HomeScreen() {
         <View className="gap-4">
           <View className="h-8 flex-row items-center gap-2.5">
             <Image
-              source={require("@/assets/images/clonecv-logo.webp")}
-              style={{ width: 26, height: 28 }}
+              source={require("@/assets/images/clonecv-logo.png")}
+              style={{ width: 28, height: 28 }}
               contentFit="contain"
               accessibilityLabel="CloneCV logo"
             />
