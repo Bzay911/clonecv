@@ -18,10 +18,8 @@ export function useSubmitQuiz() {
 
   return useMutation({
     mutationFn: submitQuiz,
-    onSuccess: (_data, { id }) =>
-      queryClient.invalidateQueries({
-        queryKey: applicationKeys.detail(id),
-        exact: true,
-      }),
+    // Refresh the list as well as this application, so Home stops asking for answers
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: applicationKeys.all }),
   });
 }

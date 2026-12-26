@@ -1,155 +1,136 @@
 import { Image } from "expo-image";
-import { Link, router } from "expo-router";
 import { useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  useColorScheme,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Colors } from "@/constants/theme";
-import { JobDescriptionInput } from "@/features/applications/lib/job-description-input";
-import { useCreateApplication } from "@/features/applications/queries/create-application";
+import { useApplications } from "@/features/applications/queries/get-all-applications";
+
+import HowItWorks from "../components/how-it-works";
+import JobAdComposer from "../components/job-ad-composer";
+import NextStepCard from "../components/next-step-card";
+import RecentApplications from "../components/recent-applications";
+import { useJobAdDraft } from "../hooks/use-job-ad-draft";
+
+const RECENT_COUNT = 3;
 
 export default function HomeScreen() {
   const colors = Colors[useColorScheme() === "dark" ? "dark" : "light"];
-  const [jobInput, setJobInput] = useState("");
-  const createApplication = useCreateApplication();
-  const jobAd = jobInput.trim();
-  const canSubmit = !!jobAd && !createApplication.isPending;
+  const { data: applications, error, refetch } = useApplications({ live: true });
+  const draft = useJobAdDraft();
 
-  const today = new Date().toLocaleDateString("en-AU", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  // Not isRefetching: that would also show the spinner on every background refresh.
+  const [refreshing, setRefreshing] = useState(false);
 
-  function onSubmit() {
-    if (!canSubmit) return;
+  const newestFirst = [...(applications ?? [])].sort(
+    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
+  );
+  const nextStep = newestFirst.find(
+    ({ status }) => status === "awaiting_response",
+  );
+  const recent = newestFirst
+    .filter(({ id }) => id !== nextStep?.id)
+    .slice(0, RECENT_COUNT);
 
-    createApplication.mutate(jobAd, {
-      onSuccess: ({ id }) => {
-        setJobInput("");
-        router.push(`/application/${id}`);
-      },
-    });
+  async function onRefresh() {
+    setRefreshing(true);
+    await refetch();
+    setRefreshing(false);
   }
 
   return (
     <SafeAreaView
       edges={["top"]}
-      className="flex-1 bg-white dark:bg-black"
+      className="flex-1 bg-surface dark:bg-surface-dark"
     >
       <ScrollView
-        contentContainerClassName="gap-6 px-4 pb-8 pt-3"
+        contentContainerClassName="gap-7 px-5 pb-28 pt-3"
         keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
-        <View className="h-11 flex-row items-center gap-2.5">
-          <Image
-            source={require("@/assets/images/clonecv-logo.webp")}
-            style={{ width: 30, height: 32 }}
-            contentFit="contain"
-            accessibilityLabel="CloneCV logo"
-          />
-          <Text className="grow text-lg font-semibold text-ink dark:text-ink-dark">
-            CloneCV
-          </Text>
-          <View className="h-8 justify-center rounded-full bg-surface-sunken px-3 dark:bg-surface-sunken-dark">
-            <Text className="text-xs font-semibold text-ink-muted dark:text-ink-muted-dark">
-              Free plan
+        <View className="gap-4">
+          <View className="h-8 flex-row items-center gap-2.5">
+            <Image
+              source={require("@/assets/images/clonecv-logo.webp")}
+              style={{ width: 26, height: 28 }}
+              contentFit="contain"
+              accessibilityLabel="CloneCV logo"
+            />
+            <Text className="text-lg font-semibold text-ink dark:text-ink-dark">
+              CloneCV
             </Text>
           </View>
-          <Link href="/account" asChild>
+
+          <Text
+            accessibilityRole="header"
+            className="text-2xl font-semibold tracking-[-0.6px] text-ink dark:text-ink-dark"
+          >
+            {nextStep ? "Your next step" : "Where are you applying today?"}
+          </Text>
+
+          {nextStep && <NextStepCard application={nextStep} />}
+
+          {/* An open draft stays put if the next step card appears while the user is typing. */}
+          {!nextStep || draft.isOpen ? (
+            <JobAdComposer draft={draft} />
+          ) : (
             <Pressable
-              accessibilityLabel="Account"
-              className="h-11 w-11 items-center justify-center"
+              accessibilityRole="button"
+              onPress={draft.paste}
+              className="h-[52px] flex-row items-center justify-center gap-2 rounded-md border border-line-strong bg-surface-raised active:bg-surface-sunken dark:border-line-strong-dark dark:bg-surface-raised-dark dark:active:bg-surface-sunken-dark"
             >
-              <View className="h-9 w-9 items-center justify-center rounded-full bg-navy">
-                <Ionicons name="person" size={18} color={colors.onNavy} />
-              </View>
+              <Ionicons
+                name="clipboard-outline"
+                size={18}
+                color={colors.sky}
+                accessible={false}
+              />
+              <Text className="text-sm font-semibold text-sky dark:text-sky-dark">
+                Paste a new job ad
+              </Text>
             </Pressable>
-          </Link>
-        </View>
-
-        <View className="gap-1">
-          <Text className="text-xs text-ink-muted dark:text-ink-muted-dark">
-            {today}
-          </Text>
-          <Text className="text-2xl font-semibold text-ink dark:text-ink-dark">
-            Where are you applying today?
-          </Text>
-        </View>
-
-        <View className="gap-2">
-          <Text className="text-sm text-ink-muted dark:text-ink-muted-dark">
-            Paste a job ad and we&apos;ll tailor your resume and cover letter
-            for you.
-          </Text>
-          <JobDescriptionInput
-            value={jobInput}
-            onChangeText={setJobInput}
-            editable={!createApplication.isPending}
-            numberOfLines={4}
-            placeholderClassName="text-ink-muted dark:text-ink-muted-dark"
-            className="bg-surface-raised text-ink dark:bg-surface-raised-dark dark:text-ink-dark"
-          />
-          {createApplication.error && (
-            <Text
-              accessibilityRole="alert"
-              className="text-xs text-rose-ink dark:text-rose-ink-dark"
-            >
-              {createApplication.error.message}
-            </Text>
           )}
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{
-            disabled: !canSubmit,
-            busy: createApplication.isPending,
-          }}
-          disabled={!canSubmit}
-          onPress={onSubmit}
-          className={`h-[52px] flex-row items-center justify-center gap-2 rounded-md bg-sky active:bg-sky-pressed dark:bg-sky-dark dark:active:bg-sky-pressed-dark ${
-            canSubmit ? "" : "opacity-50"
-          }`}
-        >
-          <Text className="text-sm font-semibold text-on-sky dark:text-on-sky-dark">
-            {createApplication.isPending ? "Generating…" : "Generate"}
-          </Text>
-          <Ionicons name="arrow-forward" size={18} color={colors.onSky} />
-        </Pressable>
-
-        <View className="gap-3">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-lg font-semibold text-ink dark:text-ink-dark">
-              Recent applications
+        {/* Only call someone a new user once the server confirms they have no applications. */}
+        {applications ? (
+          applications.length === 0 ? (
+            <HowItWorks />
+          ) : (
+            recent.length > 0 && <RecentApplications applications={recent} />
+          )
+        ) : error ? (
+          <View className="items-center gap-1">
+            <Text
+              accessibilityRole="alert"
+              className="text-center text-sm text-ink-muted dark:text-ink-muted-dark"
+            >
+              {error.message}
             </Text>
-            <Link href="/resumes" asChild>
-              <Pressable className="py-3">
-                <Text className="text-sm font-semibold text-sky dark:text-sky-dark">
-                  See all
-                </Text>
-              </Pressable>
-            </Link>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onRefresh}
+              className="px-4 py-3 active:opacity-70"
+            >
+              <Text className="text-sm font-semibold text-sky dark:text-sky-dark">
+                Try again
+              </Text>
+            </Pressable>
           </View>
-
-          {/* Placeholder until saved resumes are wired up. */}
-          <View className="items-center gap-1.5 rounded-md border border-dashed border-line bg-surface-raised px-4 py-7 dark:border-line-dark dark:bg-surface-raised-dark">
-            <View className="mb-1.5 h-9 w-9 items-center justify-center rounded-sm bg-sky-soft dark:bg-sky-soft-dark">
-              <Ionicons
-                name="document-text-outline"
-                size={18}
-                color={colors.sky}
-              />
-            </View>
-            <Text className="text-sm font-semibold text-ink dark:text-ink-dark">
-              No resumes yet
-            </Text>
-            <Text className="text-center text-xs text-ink-muted dark:text-ink-muted-dark">
-              Resumes you tailor will show up here.
-            </Text>
-          </View>
-        </View>
+        ) : (
+          <ActivityIndicator className="mt-4" />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
