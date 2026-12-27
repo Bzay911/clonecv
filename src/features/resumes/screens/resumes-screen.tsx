@@ -12,10 +12,12 @@ import {
     Pressable,
     Text,
     TextInput,
+    useColorScheme,
     View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import EmptyState from "@/components/empty-state";
 import { useCreateResume } from "@/features/resumes/queries/create-resume";
 import { useDeleteResume } from "@/features/resumes/queries/delete-resume";
 import { useDuplicateResume } from "@/features/resumes/queries/duplicate-resume";
@@ -23,14 +25,21 @@ import { useResumes } from "@/features/resumes/queries/get-all-resumes";
 import { useRenameResume } from "@/features/resumes/queries/rename-resume";
 import type { Resume } from "@/features/resumes/types/types";
 
+const dateFormat = new Intl.DateTimeFormat("en-AU", {
+  day: "numeric",
+  month: "short",
+});
+
 export default function ResumesScreen() {
+  const dark = useColorScheme() === "dark";
   const {
-    data: resumes = [],
+    data: resumes,
     error,
-    isLoading,
     refetch,
     isRefetching,
   } = useResumes();
+  // Only once the server confirms there's nothing, never while loading or after an error.
+  const isEmpty = !error && resumes?.length === 0;
 
   const [showInput, setShowInput] = useState(false);
   const [name, setName] = useState("");
@@ -136,13 +145,13 @@ export default function ResumesScreen() {
         onRefresh={refetch}
         refreshing={isRefetching}
         ListEmptyComponent={
-          isLoading ? (
-            <ActivityIndicator className="mt-10" />
-          ) : error ? (
-            <Text className="mt-10 text-center text-[#8E8E93]">
+          error ? (
+            <Text className="mt-10 text-center text-sm text-ink-muted dark:text-ink-muted-dark">
               {error.message}
             </Text>
-          ) : undefined
+          ) : isEmpty ? undefined : (
+            <ActivityIndicator className="mt-10" />
+          )
         }
         keyExtractor={(item) => item.id}
         contentInsetAdjustmentBehavior="automatic"
@@ -159,17 +168,18 @@ export default function ResumesScreen() {
               <Ionicons
                 name="document-text-outline"
                 size={22}
-                color="#2563C9"
+                color={dark ? "#6AAEFF" : "#2563C9"}
+                accessible={false}
               />
-              <View className="flex-1">
+              <View className="min-w-0 flex-1 gap-0.5">
                 <Text
-                  className="text-sm text-black dark:text-white"
+                  className="text-sm text-ink dark:text-ink-dark"
                   numberOfLines={1}
                 >
                   {item.resumeName}
                 </Text>
-                <Text className="text-xs text-[#8E8E93]">
-                  Updated {new Date(item.updatedAt).toLocaleDateString("en-AU")}
+                <Text className="text-xs text-ink-muted dark:text-ink-muted-dark">
+                  Updated {dateFormat.format(new Date(item.updatedAt))}
                 </Text>
               </View>
               <Pressable
@@ -189,13 +199,21 @@ export default function ResumesScreen() {
         )}
       />
 
+      {isEmpty && (
+        <EmptyState
+          picture="resume"
+          title="No resumes yet"
+          message="Write one yourself, or paste a job ad on Home and we'll tailor one to it."
+        />
+      )}
+
       <Pressable
         onPress={() => setShowInput(true)}
         // Sit above the native tab bar, which covers the bottom of the screen and takes touches.
         style={{ bottom: insets.bottom + 34 }}
         className="absolute right-4 h-14 flex-row items-center gap-1.5 rounded-full bg-sky px-5 active:bg-sky-pressed dark:bg-sky-dark dark:active:bg-sky-pressed-dark"
       >
-        <Ionicons name="add" size={22} color="#FFFFFF" />
+       <Ionicons name="add" size={22} color={dark ? "#0B1426" : "#FFFFFF"} />
         <Text className="text-sm font-semibold text-on-sky dark:text-on-sky-dark">
           Resume
         </Text>

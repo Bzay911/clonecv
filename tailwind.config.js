@@ -10,11 +10,13 @@ module.exports = {
     //   sm  — body text, inputs, field labels, buttons, links
     //   lg  — section and card titles, app name in the header
     //   2xl — screen titles only
+    //   3xl — Home hero title only
     fontSize: {
       xs: ['13px', { lineHeight: '18px' }],
       sm: ['15px', { lineHeight: '22px' }],
       lg: ['19px', { lineHeight: '24px' }],
       '2xl': ['30px', { lineHeight: '38px' }],
+      '3xl': ['34px', { lineHeight: '40px' }],
     },
     extend: {
       // CloneCV design-system tokens. Use with `dark:` for the dark values,

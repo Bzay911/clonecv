@@ -38,7 +38,7 @@ export default function HowItWorks() {
                   <View className="my-1 w-0.5 flex-1 bg-line dark:bg-line-dark" />
                 )}
               </View>
-              <View className={`flex-1 gap-0.5 pt-1 ${isLast ? "" : "pb-5"}`}>
+              <View className={`flex-1 gap-0.5 pt-1 ${isLast ? "" : "pb-8"}`}>
                 <Text className="text-sm font-semibold text-ink dark:text-ink-dark">
                   {step.title}
                 </Text>

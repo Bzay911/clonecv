@@ -12,7 +12,7 @@ export default function JobAdComposer({ draft }: { draft: JobAdDraft }) {
 
   return (
     <View className="gap-2.5">
-      <View className="gap-3 rounded-lg border border-line bg-surface-raised p-4 dark:border-line-dark dark:bg-surface-raised-dark">
+      <View className="gap-3 rounded-xl bg-white p-4 dark:bg-[#1C1C1E]">
         <JobDescriptionInput
           bordered={false}
           value={draft.text}
@@ -30,7 +30,7 @@ export default function JobAdComposer({ draft }: { draft: JobAdDraft }) {
               accessibilityLabel="Clear job ad"
               disabled={draft.isPending}
               onPress={draft.clear}
-              className={`h-[52px] items-center justify-center rounded-md bg-surface-sunken px-5 active:opacity-70 dark:bg-surface-sunken-dark ${
+              className={`h-[52px] items-center justify-center rounded-md bg-surface-sunken px-5 active:opacity-70 dark:bg-[#2C2C2E] ${
                 draft.isPending ? "opacity-50" : ""
               }`}
             >

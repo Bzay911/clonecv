@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 
+import EmptyState from "@/components/empty-state";
 import { JobDescriptionInput } from "@/features/applications/lib/job-description-input";
 import { useCreateApplication } from "@/features/applications/queries/create-application";
 import { useApplications } from "@/features/applications/queries/get-all-applications";
@@ -28,12 +29,13 @@ export default function ApplicationsScreen() {
   const dark = useColorScheme() === "dark";
   const insets = useSafeAreaInsets();
   const {
-    data: applications = [],
+    data: applications,
     error,
-    isLoading,
     refetch,
     isRefetching,
   } = useApplications();
+  // Only once the server confirms there's nothing, never while loading or after an error.
+  const isEmpty = !error && applications?.length === 0;
 
   const [inputVisible, setInputVisible] = useState(false);
   const [jobDescription, setJobDescription] = useState("");
@@ -66,12 +68,12 @@ export default function ApplicationsScreen() {
       onRefresh={refetch}
       refreshing={isRefetching}
       ListEmptyComponent={
-        isLoading ? (
-          <ActivityIndicator className="mt-10" />
-        ) : (
+        error ? (
           <Text className="mt-10 text-center text-sm text-ink-muted dark:text-ink-muted-dark">
-            {error?.message ?? "No applications yet"}
+            {error.message}
           </Text>
+        ) : isEmpty ? undefined : (
+          <ActivityIndicator className="mt-10" />
         )
       }
       keyExtractor={(item) => item.id}
@@ -82,17 +84,15 @@ export default function ApplicationsScreen() {
       renderItem={({ item }) => (
         <Link href={`/application/${item.id}`} asChild>
        <Pressable className="flex-row items-center gap-3 rounded-lg bg-white px-4 py-4 active:opacity-70 dark:bg-[#1C1C1E]">
-          <View className="h-10 w-10 items-center justify-center">
-            <Ionicons
-              name="briefcase-outline"
-              size={20}
-              color={dark ? "#6AAEFF" : "#2563C9"}
-              accessible={false}
-            />
-          </View>
+          <Ionicons
+            name="briefcase-outline"
+            size={22}
+            color={dark ? "#6AAEFF" : "#2563C9"}
+            accessible={false}
+          />
           <View className="min-w-0 flex-1 gap-0.5">
             <Text
-              className="text-sm font-semibold text-ink dark:text-ink-dark"
+              className="text-sm text-ink dark:text-ink-dark"
               numberOfLines={2}
             >
               {item.jobTitle || item.title || "Untitled application"}
@@ -102,13 +102,7 @@ export default function ApplicationsScreen() {
                 className="text-xs text-ink-muted dark:text-ink-muted-dark"
                 numberOfLines={2}
               >
-                {item.company ? (
-                  <Text className="font-medium text-ink dark:text-ink-dark">
-                    {item.company}
-                  </Text>
-                ) : null}
-                {item.company && item.location ? "  " : ""}
-                {item.location}
+                {[item.company, item.location].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
           </View>
@@ -120,13 +114,21 @@ export default function ApplicationsScreen() {
       )}
     />
 
+      {isEmpty && (
+        <EmptyState
+          picture="application"
+          title="No applications yet"
+          message="Paste a job ad to get a resume, cover letter and fit score."
+        />
+      )}
+
       <Pressable
         onPress={() => setInputVisible(true)}
         // Sit above the native tab bar, which covers the bottom of the screen and takes touches.
         style={{ bottom: insets.bottom + 34 }}
         className="absolute right-4 h-14 flex-row items-center gap-1.5 rounded-full bg-sky px-5 active:bg-sky-pressed dark:bg-sky-dark dark:active:bg-sky-pressed-dark"
       >
-        <Ionicons name="add" size={22} color="#FFFFFF" />
+       <Ionicons name="add" size={22} color={dark ? "#0B1426" : "#FFFFFF"} />
         <Text className="text-sm font-semibold text-on-sky dark:text-on-sky-dark">
           Application
         </Text>

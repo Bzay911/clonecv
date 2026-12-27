@@ -1,4 +1,5 @@
 import { Link } from "expo-router";
+import { Fragment } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import {
@@ -51,26 +52,21 @@ export default function RecentApplications({
         </Link>
       </View>
 
-      <View className="overflow-hidden rounded-lg border border-line bg-surface-raised dark:border-line-dark dark:bg-surface-raised-dark">
+      <View className="overflow-hidden rounded-xl bg-white dark:bg-[#1C1C1E]">
         {applications.map((application, index) => (
-          <ApplicationRow
-            key={application.id}
-            application={application}
-            isFirst={index === 0}
-          />
+          <Fragment key={application.id}>
+            {index > 0 && (
+              <View className="ml-4 h-px bg-[#E5E5EA] dark:bg-[#38383A]" />
+            )}
+            <ApplicationRow application={application} />
+          </Fragment>
         ))}
       </View>
     </View>
   );
 }
 
-function ApplicationRow({
-  application,
-  isFirst,
-}: {
-  application: Application;
-  isFirst: boolean;
-}) {
+function ApplicationRow({ application }: { application: Application }) {
   const { id, title, jobTitle, company, location } = application;
   const badge = getStatusBadge(application);
   const styles = BADGE_STYLES[badge.tone];
@@ -78,11 +74,7 @@ function ApplicationRow({
 
   return (
     <Link href={`/application/${id}`} asChild>
-      <Pressable
-        className={`min-h-[68px] flex-row items-center gap-3 px-4 py-3 active:bg-surface-sunken dark:active:bg-surface-sunken-dark ${
-          isFirst ? "" : "border-t border-line dark:border-line-dark"
-        }`}
-      >
+      <Pressable className="min-h-[68px] flex-row items-center gap-3 px-4 py-3 active:bg-[#E5E5EA] dark:active:bg-[#2C2C2E]">
         <View className="min-w-0 flex-1 gap-0.5">
           <Text
             className="text-sm font-semibold text-ink dark:text-ink-dark"

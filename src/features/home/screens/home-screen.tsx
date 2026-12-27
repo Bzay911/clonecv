@@ -13,7 +13,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Colors } from "@/constants/theme";
+import { useMe } from "@/features/account/queries";
 import { useApplications } from "@/features/applications/queries/get-all-applications";
+import { authClient } from "@/lib/auth-client";
 
 import HowItWorks from "../components/how-it-works";
 import JobAdComposer from "../components/job-ad-composer";
@@ -27,6 +29,12 @@ export default function HomeScreen() {
   const colors = Colors[useColorScheme() === "dark" ? "dark" : "light"];
   const { data: applications, error, refetch } = useApplications({ live: true });
   const draft = useJobAdDraft();
+  const { data: session } = authClient.useSession();
+  const { data: me } = useMe();
+
+  // Use the server's copy, fall back to the session so the name shows instantly
+  const name = me?.user.name || session?.user.name;
+  const firstName = name?.trim().split(/\s+/)[0];
 
   // Not isRefetching: that would also show the spinner on every background refresh.
   const [refreshing, setRefreshing] = useState(false);
@@ -50,10 +58,10 @@ export default function HomeScreen() {
   return (
     <SafeAreaView
       edges={["top"]}
-      className="flex-1 bg-surface dark:bg-surface-dark"
+      className="flex-1 bg-[#F2F2F7] dark:bg-black"
     >
       <ScrollView
-        contentContainerClassName="gap-7 px-5 pb-28 pt-3"
+        contentContainerClassName="gap-7 px-4 pb-28 pt-3"
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -72,12 +80,24 @@ export default function HomeScreen() {
             </Text>
           </View>
 
-          <Text
-            accessibilityRole="header"
-            className="text-2xl font-semibold tracking-[-0.6px] text-ink dark:text-ink-dark"
-          >
-            {nextStep ? "Your next step" : "Where are you applying today?"}
-          </Text>
+          <View className="gap-1">
+            {firstName ? (
+              <Text
+                className="text-sm text-[#6D6D72] dark:text-[#8E8E93]"
+                numberOfLines={1}
+              >
+                Hi {firstName}
+              </Text>
+            ) : null}
+            <Text
+              accessibilityRole="header"
+              adjustsFontSizeToFit
+              numberOfLines={2}
+              className="text-3xl font-semibold tracking-[-0.6px] text-ink dark:text-ink-dark"
+            >
+              {nextStep ? "Your next step" : "Where are you applying\ntoday?"}
+            </Text>
+          </View>
 
           {nextStep && <NextStepCard application={nextStep} />}
 
@@ -88,7 +108,7 @@ export default function HomeScreen() {
             <Pressable
               accessibilityRole="button"
               onPress={draft.paste}
-              className="h-[52px] flex-row items-center justify-center gap-2 rounded-md border border-line-strong bg-surface-raised active:bg-surface-sunken dark:border-line-strong-dark dark:bg-surface-raised-dark dark:active:bg-surface-sunken-dark"
+              className="h-[52px] flex-row items-center justify-center gap-2 rounded-xl bg-white active:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:active:bg-[#2C2C2E]"
             >
               <Ionicons
                 name="clipboard-outline"
