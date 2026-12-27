@@ -57,8 +57,8 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled">
           <View className="items-center gap-2">
             <Image
-              source={require('@/assets/images/clonecv-logo.webp')}
-              style={{ width: 45, height: 48 }}
+              source={require('@/assets/images/clonecv-logo.png')}
+              style={{ width: 56, height: 56 }}
               contentFit="contain"
               accessibilityLabel="CloneCV logo"
             />

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router";
 
 import { api } from "@/lib/api";
+import { isGenerating } from "../lib/is-generating";
 import type { ApplicationDetail } from "../types/types";
 import { applicationKeys } from "./keys";
 
@@ -19,11 +20,7 @@ export function useApplication(id: string) {
     refetchInterval: (query) => {
       const status = query.state.data?.status;
 
-      if (status === "processing" || status === "generating_resume") {
-        return 2000;
-      }
-
-      return false;
+      return status && isGenerating(status) ? 2000 : false;
     },
   });
 }

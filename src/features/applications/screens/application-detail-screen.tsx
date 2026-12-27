@@ -94,6 +94,10 @@ export default function ApplicationDetailScreen({ id }: { id: string }) {
     loadingMessage = "Checking against your profile…";
   } else if (application?.status === "generating_resume") {
     loadingMessage = "Preparing your documents…";
+  } else if (application?.status === "generating_cover_letter") {
+    loadingMessage = "Writing your cover letter…";
+  } else if (application?.status === "scoring") {
+    loadingMessage = "Scoring your fit…";
   } else if (submitQuiz.isPending) {
     loadingMessage = "Submitting your answers…";
   }
