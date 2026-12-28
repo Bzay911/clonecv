@@ -23,7 +23,7 @@ import NextStepCard from "../components/next-step-card";
 import RecentApplications from "../components/recent-applications";
 import { useJobAdDraft } from "../hooks/use-job-ad-draft";
 
-const RECENT_COUNT = 3;
+const RECENT_COUNT = 4;
 
 export default function HomeScreen() {
   const colors = Colors[useColorScheme() === "dark" ? "dark" : "light"];

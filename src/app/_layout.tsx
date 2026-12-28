@@ -57,6 +57,15 @@ export default function RootLayout() {
                   headerBackButtonDisplayMode: "minimal",
                 }}
               />
+              <Stack.Screen
+                name="profile"
+                options={{
+                  presentation: "modal",
+                  headerShown: true,
+                  headerShadowVisible: false,
+                  title: "Profile",
+                }}
+              />
             </Stack.Protected>
 
             <Stack.Protected guard={!isLoggedIn}>

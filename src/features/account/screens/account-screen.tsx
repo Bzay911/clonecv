@@ -1,32 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
-import { Fragment, type ComponentProps, type ReactNode } from 'react';
+import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
 import { useCounts, useMe } from '@/features/account/queries';
-import { useColorScheme } from '@/hooks/use-color-scheme';
 import { authClient } from '@/lib/auth-client';
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
-
-const SECTIONS: { title: string; icon: IconName; value?: string }[][] = [
-  [
-    { title: 'Plan', icon: 'diamond-outline', value: 'Free' },
-    { title: 'Notifications', icon: 'notifications-outline' },
-  ],
-  [
-    { title: 'Help & Support', icon: 'help-circle-outline' },
-    { title: 'Privacy Policy', icon: 'shield-checkmark-outline' },
-    { title: 'Terms of Service', icon: 'document-text-outline' },
-    
-  ],
-];
+import Card from '../components/card';
+import Row from '../components/row';
 
 export default function AccountScreen() {
-  const isDark = useColorScheme() === 'dark';
-  const iconColor = Colors[isDark ? 'dark' : 'light'].sky;
-  const logoutIconColor = isDark ? '#FF95A6' : '#B3263E';
   const { data: session } = authClient.useSession();
   const { data: me } = useMe();
   const counts = useCounts();
@@ -34,97 +17,85 @@ export default function AccountScreen() {
   // Use the server's copy, fall back to the session so the name shows instantly
   const user = me?.user ?? session?.user;
   const displayName = user?.name || user?.email?.split('@')[0] || 'Your account';
-  const planLabel = me?.subscription?.plan === 'pro' ? 'Pro' : 'Free';
+  const planLabel = me?.subscription?.plan === 'pro' ? 'Pro plan' : 'Free plan';
+
+  const confirmLogout = () =>
+    Alert.alert('Log out?', 'You will need to sign in again to access your account.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Log out', style: 'destructive', onPress: () => authClient.signOut() },
+    ]);
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       className="flex-1 bg-[#F2F2F7] dark:bg-black"
-      contentContainerClassName="gap-8 px-4 pb-10 pt-3">
+      contentContainerClassName="gap-6 px-4 pb-10 pt-3">
       <Card>
-        <Pressable className="flex-row items-center gap-4 px-4 py-3.5 active:bg-[#E5E5EA] dark:active:bg-[#2C2C2E]">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Opens your profile"
+          onPress={() => router.push('/profile')}
+          className="flex-row items-center gap-3.5 px-5 py-3.5 active:bg-[#E5E5EA] dark:active:bg-[#2C2C2E]">
           {user?.image ? (
             <Image
               source={user.image}
-              style={{ width: 60, height: 60, borderRadius: 30 }}
-              accessibilityLabel="Profile photo"
+              style={{ width: 40, height: 40, borderRadius: 20 }}
+              accessible={false}
             />
           ) : (
-            <View className="h-[60px] w-[60px] items-center justify-center rounded-full bg-[#E5E5EA] dark:bg-[#2C2C2E]">
-              <Ionicons name="person" size={30} color={iconColor} />
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-[#E5E5EA] dark:bg-[#2C2C2E]">
+              <Text className="text-xs font-semibold text-black dark:text-white">
+                {displayName[0].toUpperCase()}
+              </Text>
             </View>
           )}
-          <View className="flex-1 gap-0.5">
-            <Text className="text-lg font-semibold text-black dark:text-white" numberOfLines={1}>
+          <View className="min-w-0 flex-1">
+            <Text className="text-sm text-black dark:text-white" numberOfLines={1}>
               {displayName}
             </Text>
             <Text className="text-xs text-[#8E8E93]" numberOfLines={1}>
               {user?.email}
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={18} color={iconColor} />
+          <Ionicons name="chevron-forward" size={18} color="#8E8E93" accessible={false} />
         </Pressable>
       </Card>
 
-      <Card>
-        <View className="flex-row">
-          <Stat label="Applications" value={counts.applications} />
-          <View className="w-px bg-[#E5E5EA] dark:bg-[#38383A]" />
-          <Stat label="Resumes" value={counts.resumes} />
-          <View className="w-px bg-[#E5E5EA] dark:bg-[#38383A]" />
-          <Stat label="Cover letters" value={counts.coverLetters} />
-        </View>
-      </Card>
-
-      {SECTIONS.map((rows, i) => (
-        <Card key={i}>
-          {rows.map((row, j) => (
-            <Fragment key={row.title}>
-              {j > 0 && <View className="ml-[52px] h-px bg-[#E5E5EA] dark:bg-[#38383A]" />}
-              <Pressable className="min-h-[52px] flex-row items-center gap-3 px-4 active:bg-[#E5E5EA] dark:active:bg-[#2C2C2E]">
-                <Ionicons name={row.icon} size={22} color={iconColor} />
-                <Text className="flex-1 text-sm text-black dark:text-white">{row.title}</Text>
-                {(row.title === 'Plan' ? planLabel : row.value) && (
-                  <Text className="text-sm text-[#8E8E93]">
-                    {row.title === 'Plan' ? planLabel : row.value}
-                  </Text>
-                )}
-                <Ionicons name="chevron-forward" size={18} color={iconColor} />
-              </Pressable>
-            </Fragment>
-          ))}
+      <View className="gap-2">
+        <Card>
+          <Row
+            icon="briefcase-outline"
+            title="Applications"
+            value={counts.applications ?? '–'}
+            chevron
+            onPress={() => router.navigate('/applications')}
+          />
+          <Row
+            icon="document-text-outline"
+            title="Resumes"
+            value={counts.resumes ?? '–'}
+            chevron
+            onPress={() => router.navigate('/resumes')}
+          />
+          <Row icon="mail-outline" title="Cover letters" value={counts.coverLetters ?? '–'} />
         </Card>
-      ))}
+        <Text className="px-5 text-xs text-[#6D6D72] dark:text-[#8E8E93]">
+          All cover letters live inside their application.
+        </Text>
+      </View>
 
       <Card>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() =>
-            Alert.alert('Log out?', 'You will need to sign in again to access your account.', [
-              { text: 'Cancel', style: 'cancel' },
-              { text: 'Log out', style: 'destructive', onPress: () => authClient.signOut() },
-            ])
-          }
-          className="min-h-[52px] flex-row items-center gap-3 px-4 active:bg-[#E5E5EA] dark:active:bg-[#2C2C2E]">
-          <Ionicons name="log-out-outline" size={22} color={logoutIconColor} />
-          <Text className="flex-1 text-sm text-black dark:text-white">Log out</Text>
-        </Pressable>
+        <Row icon="diamond-outline" title="Plan" value={planLabel} />
+      </Card>
+
+      <Card>
+        <Row icon="shield-checkmark-outline" title="Privacy Policy" chevron />
+        <Row icon="reader-outline" title="Terms of Service" chevron />
+      </Card>
+
+      <Card>
+        <Row icon="log-out-outline" title="Log out" onPress={confirmLogout} />
       </Card>
     </ScrollView>
-  );
-}
-
-function Card({ children }: { children: ReactNode }) {
-  return (
-    <View className="overflow-hidden rounded-xl bg-white dark:bg-[#1C1C1E]">{children}</View>
-  );
-}
-
-function Stat({ label, value }: { label: string; value?: number }) {
-  return (
-    <View className="flex-1 items-center gap-0.5 py-3.5">
-      <Text className="text-lg font-semibold text-black dark:text-white">{value ?? '–'}</Text>
-      <Text className="text-xs text-[#8E8E93]">{label}</Text>
-    </View>
   );
 }

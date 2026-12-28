@@ -77,7 +77,7 @@ function ApplicationRow({ application }: { application: Application }) {
       <Pressable className="min-h-[68px] flex-row items-center gap-3 px-4 py-3 active:bg-[#E5E5EA] dark:active:bg-[#2C2C2E]">
         <View className="min-w-0 flex-1 gap-0.5">
           <Text
-            className="text-sm font-semibold text-ink dark:text-ink-dark"
+            className="text-sm text-ink dark:text-ink-dark"
             numberOfLines={1}
           >
             {jobTitle || title || "Untitled application"}
