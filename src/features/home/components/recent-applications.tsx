@@ -84,7 +84,7 @@ function ApplicationRow({ application }: { application: Application }) {
           </Text>
           {place ? (
             <Text
-              className="text-xs text-ink-muted dark:text-ink-muted-dark"
+              className="text-xs text-gray-500 dark:text-[#8E8E93]"
               numberOfLines={1}
             >
               {place}

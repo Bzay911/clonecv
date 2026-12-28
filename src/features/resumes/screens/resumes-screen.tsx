@@ -178,7 +178,7 @@ export default function ResumesScreen() {
                 >
                   {item.resumeName}
                 </Text>
-                <Text className="text-xs text-ink-muted dark:text-ink-muted-dark">
+                <Text className="text-xs text-gray-500 dark:text-[#8E8E93]">
                   Updated {dateFormat.format(new Date(item.updatedAt))}
                 </Text>
               </View>
@@ -202,8 +202,8 @@ export default function ResumesScreen() {
       {isEmpty && (
         <EmptyState
           picture="resume"
-          title="No resumes yet"
-          message="Write one yourself, or paste a job ad on Home and we'll tailor one to it."
+          title="Build your first resume"
+          message="Tap + Resume to start, or paste a job ad on Home and we'll tailor one to it."
         />
       )}
 

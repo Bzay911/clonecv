@@ -4,7 +4,7 @@ import { Fragment, type ComponentProps, type ReactNode } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Colors } from '@/constants/theme';
-import { useMe } from '@/features/account/queries';
+import { useCounts, useMe } from '@/features/account/queries';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { authClient } from '@/lib/auth-client';
 
@@ -29,12 +29,12 @@ export default function AccountScreen() {
   const logoutIconColor = isDark ? '#FF95A6' : '#B3263E';
   const { data: session } = authClient.useSession();
   const { data: me } = useMe();
+  const counts = useCounts();
 
   // Use the server's copy, fall back to the session so the name shows instantly
   const user = me?.user ?? session?.user;
   const displayName = user?.name || user?.email?.split('@')[0] || 'Your account';
   const planLabel = me?.subscription?.plan === 'pro' ? 'Pro' : 'Free';
-  const usage = me?.usage;
 
   return (
     <ScrollView
@@ -68,11 +68,11 @@ export default function AccountScreen() {
 
       <Card>
         <View className="flex-row">
-          <Stat label="Applications" value={usage?.applicationsCount ?? 0} />
+          <Stat label="Applications" value={counts.applications} />
           <View className="w-px bg-[#E5E5EA] dark:bg-[#38383A]" />
-          <Stat label="Resumes" value={usage?.resumesCount ?? 0} />
+          <Stat label="Resumes" value={counts.resumes} />
           <View className="w-px bg-[#E5E5EA] dark:bg-[#38383A]" />
-          <Stat label="Cover letters" value={usage?.coverLettersCount ?? 0} />
+          <Stat label="Cover letters" value={counts.coverLetters} />
         </View>
       </Card>
 
@@ -120,10 +120,10 @@ function Card({ children }: { children: ReactNode }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value }: { label: string; value?: number }) {
   return (
     <View className="flex-1 items-center gap-0.5 py-3.5">
-      <Text className="text-lg font-semibold text-black dark:text-white">{value}</Text>
+      <Text className="text-lg font-semibold text-black dark:text-white">{value ?? '–'}</Text>
       <Text className="text-xs text-[#8E8E93]">{label}</Text>
     </View>
   );

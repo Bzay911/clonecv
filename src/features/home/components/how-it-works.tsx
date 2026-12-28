@@ -42,7 +42,7 @@ export default function HowItWorks() {
                 <Text className="text-sm font-semibold text-ink dark:text-ink-dark">
                   {step.title}
                 </Text>
-                <Text className="text-xs text-ink-muted dark:text-ink-muted-dark">
+                <Text className="text-xs text-gray-500 dark:text-[#8E8E93]">
                   {step.description}
                 </Text>
               </View>

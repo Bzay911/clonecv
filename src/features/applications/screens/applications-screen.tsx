@@ -99,14 +99,14 @@ export default function ApplicationsScreen() {
             </Text>
             {(item.company || item.location) ? (
               <Text
-                className="text-xs text-ink-muted dark:text-ink-muted-dark"
+                className="text-xs text-gray-500 dark:text-[#8E8E93]"
                 numberOfLines={2}
               >
                 {[item.company, item.location].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
           </View>
-          <Text className="shrink-0 text-xs text-ink-muted dark:text-ink-muted-dark">
+          <Text className="shrink-0 text-xs text-gray-500 dark:text-[#8E8E93]">
             {dateFormat.format(new Date(item.createdAt))}
           </Text>
         </Pressable>
@@ -117,8 +117,8 @@ export default function ApplicationsScreen() {
       {isEmpty && (
         <EmptyState
           picture="application"
-          title="No applications yet"
-          message="Paste a job ad to get a resume, cover letter and fit score."
+          title="Start your first application"
+          message="Tap + Application and paste a job ad to get a resume, cover letter and fit score."
         />
       )}
 

@@ -82,7 +82,7 @@ export default function JobAdComposer({ draft }: { draft: JobAdDraft }) {
           {draft.error}
         </Text>
       ) : (
-        <Text className="text-center text-xs text-ink-muted dark:text-ink-muted-dark">
+        <Text className="text-center text-xs text-gray-500 dark:text-[#8E8E93]">
           You&apos;ll get a resume, cover letter and fit score.
         </Text>
       )}
