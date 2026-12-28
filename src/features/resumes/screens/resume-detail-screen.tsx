@@ -1,25 +1,27 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import BottomSheet from "@gorhom/bottom-sheet";
 import { Stack } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { isToolUIPart } from "ai";
 import { useState, useRef } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   Text,
   useColorScheme,
-  useWindowDimensions,
   View,
 } from "react-native";
-import { ResumableZoom } from "react-native-zoom-toolkit";
 import { useQueryClient } from "@tanstack/react-query";
 
 import ResumeChat from "@/features/resumes/components/chat/resume-chat";
 import ResumeDesignLayout from "@/features/resumes/components/design/resume-design";
+import DownloadButton from "@/features/resumes/components/download-button";
 import EditPanel from "@/features/resumes/components/edit/edit-panel";
-import ResumePage, {
-  PAGE_WIDTH,
-} from "@/features/resumes/components/resume-page";
+import ResumePreview from "@/features/resumes/components/resume-preview";
+import ResumeTabBar, {
+  type ResumeTab,
+} from "@/features/resumes/components/resume-tab-bar";
 import { useResume } from "@/features/resumes/queries/get-resume";
 import {
   saveDesignLayout,
@@ -38,10 +40,8 @@ import type {
 import { findCustomSection, syncCustomSectionLayout } from "@/features/resumes/lib/custom-section-layout";
 import { useResumeChat } from "@/features/resumes/hooks/use-resume-chat";
 import { useAutosave } from "@/features/resumes/hooks/use-autosave";
+import { useKeyboardOpen } from "@/features/resumes/hooks/use-keyboard-open";
 import { useDownloadResumePdf } from "@/features/resumes/queries/download-resume-pdf";
-
-const TABS = ["Chat", "Edit", "Design"] as const;
-type Tab = (typeof TABS)[number];
 
 const AI_EDIT_SECTIONS = {
   basics: "Personal information",
@@ -65,9 +65,13 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
   const { data: resume, error, isLoading } = useResume(id);
   const queryClient = useQueryClient();
   const downloadResumePdf = useDownloadResumePdf();
-  const [tab, setTab] = useState<Tab>("Chat");
+  const [tab, setTab] = useState<ResumeTab>("chat");
+  const [previewOpen, setPreviewOpen] = useState(false);
   const dark = useColorScheme() === "dark";
-  const { width, height } = useWindowDimensions();
+  const headerHeight = useHeaderHeight();
+  const keyboardOpen = useKeyboardOpen();
+  // Shrink the screen when the keyboard opens. On iOS, Edit and Design scroll themselves instead.
+  const liftForKeyboard = Platform.OS !== "ios" || tab === "chat";
 
   // Content edits. null = nothing edited yet, so the draft is just the server's content
   const [edits, setEdits] = useState<ResumeContent | null>(null);
@@ -197,111 +201,99 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
       </Text>
     );
 
+  const text = dark ? "#FFFFFF" : "#000000";
+  const content = draft ?? resume.content;
+  const layout = layoutDraft ?? resume.designLayout;
+  const openPreview = () => setPreviewOpen(true);
+
   return (
     <>
       <Stack.Screen
         options={{
           title: resume.resumeName,
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: dark ? "#000000" : "#F2F2F7" },
+          headerTintColor: text,
+          headerTitleStyle: { color: text },
           headerRight: () => (
-            <Pressable
-              onPress={onDownload}
-              disabled={downloadResumePdf.isPending}
-              hitSlop={8}
-            >
-              {downloadResumePdf.isPending ? (
-                <ActivityIndicator
-                  size="small"
-                  color={dark ? "#FFFFFF" : "#000000"}
-                />
-              ) : (
-                <Ionicons
-                  name="download-outline"
-                  size={22}
-                  color={dark ? "#FFFFFF" : "#000000"}
-                />
-              )}
+            <View className="flex-row items-center gap-1">
+              <Pressable
+                onPress={openPreview}
+                accessibilityRole="button"
+                accessibilityLabel="View resume"
+                hitSlop={4}
+                className="h-10 w-10 items-center justify-center"
+              >
+                <Ionicons name="eye-outline" size={24} color={text} />
               </Pressable>
+              <DownloadButton
+                busy={downloadResumePdf.isPending}
+                onPress={onDownload}
+              />
+            </View>
           ),
         }}
       />
-      <ResumableZoom
-        maxScale={PAGE_WIDTH / (width - 32)}
-        style={{
-          flex: 1,
-          marginBottom: height * 0.15,
-          backgroundColor: dark ? "#000000" : "#F2F2F7",
-        }}
-      >
-        <ResumePage
-          content={draft ?? resume.content}
-          layout={layoutDraft ?? resume.designLayout}
-        />
-      </ResumableZoom>
 
-      <BottomSheet
-        snapPoints={["15%", "50%", "90%"]}
-        backgroundStyle={{ backgroundColor: dark ? "#1C1C1E" : "#FFFFFF" }}
-        handleIndicatorStyle={{ backgroundColor: "#8E8E93" }}
-        enableDynamicSizing={false}
-        keyboardBlurBehavior="restore"
+      <KeyboardAvoidingView
+        behavior="padding"
+        enabled={liftForKeyboard}
+        keyboardVerticalOffset={headerHeight}
+        className="flex-1 bg-[#F2F2F7] dark:bg-black"
       >
-        <View className="px-4 pb-3">
-          <View className="flex-row rounded-md bg-[#F2F2F7] p-1 dark:bg-black">
-            {TABS.map((name) => (
-              <Pressable
-                key={name}
-                onPress={() => setTab(name)}
-                className={`flex-1 items-center rounded-sm py-2 ${tab === name ? "bg-white dark:bg-[#2C2C2E]" : ""}`}
-              >
-                <Text
-                  className={`text-sm ${tab === name ? "font-semibold text-black dark:text-white" : "text-[#8E8E93]"}`}
-                >
-                  {name}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-
-        {tab === "Chat" && draft && layoutDraft && (
+        {tab === "chat" && (
           <ResumeChat
+            content={content}
+            layout={layout}
+            onOpenResume={openPreview}
             messages={chat.messages}
             busy={chat.status === "submitted" || chat.status === "streaming"}
             failed={chat.status === "error"}
             editNotice={aiEditNotice}
-            onSend={(text) => {
+            onSend={(message) => {
               draftAtSend.current = draft;
               setAiEditNotice(null);
               return chat.sendMessage(
-                { text, metadata: { createdAt: new Date().toISOString() } },
                 {
-                  body: {
-                    resumeId: id,
-                    content: draft,  
-                    designLayout: layoutDraft,
-                  },
+                  text: message,
+                  metadata: { createdAt: new Date().toISOString() },
                 },
+                { body: { resumeId: id, content, designLayout: layout } },
               );
             }}
           />
         )}
-        {tab === "Edit" && draft && (
+        {tab === "edit" && (
           <EditPanel
-            content={draft}
+            content={content}
             onChange={updateContent}
             saveStatus={autosave.status}
             onRetry={autosave.retry}
           />
         )}
-        {tab === "Design" && layoutDraft && (
+        {tab === "design" && (
           <ResumeDesignLayout
-            designLayout={layoutDraft}
+            designLayout={layout}
             onChange={updateLayout}
             saveStatus={layoutAutosave.status}
             onRetry={layoutAutosave.retry}
           />
         )}
-      </BottomSheet>
+
+        {/* Out of the way while typing */}
+        {!(keyboardOpen && liftForKeyboard) && (
+          <ResumeTabBar active={tab} onChange={setTab} />
+        )}
+      </KeyboardAvoidingView>
+
+      <ResumePreview
+        visible={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        content={content}
+        layout={layout}
+        downloading={downloadResumePdf.isPending}
+        onDownload={onDownload}
+      />
     </>
   );
 }

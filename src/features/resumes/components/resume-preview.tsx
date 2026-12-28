@@ -1,0 +1,116 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useState } from "react";
+import {
+  Modal,
+  Platform,
+  Pressable,
+  Text,
+  useColorScheme,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ResumableZoom } from "react-native-zoom-toolkit";
+
+import type { ResumeContent, ResumeLayout } from "../types/types";
+import DownloadButton from "./download-button";
+import GlassCircle from "./glass-circle";
+import ResumePage, { PAGE_WIDTH } from "./resume-page";
+
+// The page starts clear of the floating buttons, with the same gap below so it stays centred.
+const BUTTONS_HEIGHT = 68;
+
+type ResumePreviewProps = {
+  visible: boolean;
+  onClose: () => void;
+  content: ResumeContent;
+  layout: ResumeLayout;
+  downloading: boolean;
+  onDownload: () => void;
+};
+
+/** The whole resume in a pop-up, with pinch to zoom. */
+export default function ResumePreview({
+  visible,
+  onClose,
+  content,
+  layout,
+  downloading,
+  onDownload,
+}: ResumePreviewProps) {
+  const dark = useColorScheme() === "dark";
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const [space, setSpace] = useState<number>(); // height left for the page
+
+  return (
+    <Modal
+      visible={visible}
+      onRequestClose={onClose}
+      animationType="slide"
+      presentationStyle="pageSheet"
+      // Android draws this full screen, so let it reach the edges like the rest of the app.
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
+      {/* Gestures need their own root inside a Modal. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <View
+          className="flex-1 bg-[#F2F2F7] dark:bg-[#1C1C1E]"
+          style={{
+            // On iOS the pop-up already starts below the status bar.
+            paddingTop: Platform.OS === "android" ? insets.top : 0,
+            paddingBottom: Math.max(insets.bottom, 12),
+          }}
+        >
+          <View
+            className="flex-1 overflow-hidden"
+            onLayout={(e) => setSpace(e.nativeEvent.layout.height)}
+          >
+            {/* Long resumes start out smaller, so let people zoom past full size. */}
+            <ResumableZoom
+              maxScale={(1.5 * PAGE_WIDTH) / (width - 32)}
+              style={{ flex: 1 }}
+            >
+              <ResumePage
+                content={content}
+                layout={layout}
+                maxHeight={space && space - 2 * BUTTONS_HEIGHT}
+              />
+            </ResumableZoom>
+
+            {/* Float over the page, so the glass has something to show when you zoom in. */}
+            <View
+              pointerEvents="box-none"
+              className="absolute inset-x-0 top-0 flex-row justify-between p-3"
+            >
+              <GlassCircle>
+                <Pressable
+                  onPress={onClose}
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
+                  hitSlop={4}
+                  className="h-10 w-10 items-center justify-center"
+                >
+                  <Ionicons
+                    name="close"
+                    size={24}
+                    color={dark ? "#FFFFFF" : "#000000"}
+                  />
+                </Pressable>
+              </GlassCircle>
+              <GlassCircle>
+                <DownloadButton busy={downloading} onPress={onDownload} />
+              </GlassCircle>
+            </View>
+          </View>
+
+          <Text className="pt-3 text-center text-xs text-[#6D6D72] dark:text-[#98989F]">
+            Pinch to zoom in.
+          </Text>
+        </View>
+      </GestureHandlerRootView>
+    </Modal>
+  );
+}
