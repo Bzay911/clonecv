@@ -22,9 +22,12 @@ const DEFAULT_SECTIONS = [
 export default function ResumePage({
   content,
   layout,
+  maxHeight,
 }: {
   content: ResumeContent;
   layout?: ResumeLayout;
+  /** Shrinks a long resume until all of it fits in this height. */
+  maxHeight?: number;
 }) {
   const { basics = {} } = content;
   const sections = (layout?.resumeSections ?? DEFAULT_SECTIONS).filter(
@@ -33,7 +36,10 @@ export default function ResumePage({
   // console.log("sections", sections);
   const { width } = useWindowDimensions();
   const [height, setHeight] = useState(PAGE_HEIGHT);
-  const scale = (width - 32) / PAGE_WIDTH;
+  const scale = Math.min(
+    (width - 32) / PAGE_WIDTH,
+    maxHeight === undefined ? Infinity : maxHeight / height,
+  );
 
   const contact = [basics.email, basics.phone, basics.location]
     .filter(Boolean)

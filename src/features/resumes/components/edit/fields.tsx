@@ -1,6 +1,5 @@
-import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import type { ReactNode } from "react";
-import { Alert, Pressable, Text, useColorScheme, View } from "react-native";
+import { Alert, Pressable, Text, TextInput, useColorScheme, View } from "react-native";
 import type { ResumeContent } from "../../types/types";
 
 /** Every section form receives the whole content and sends back a new whole content. */
@@ -23,16 +22,25 @@ export function confirmRemove(what: string, onConfirm: () => void) {
 
 export function Section({
   title,
+  status,
   children,
 }: {
   title: string;
+  /** Shown on the right of the title, e.g. "Saved". */
+  status?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <View className="gap-3">
-      <Text className="text-lg font-bold text-black dark:text-white">
-        {title}
-      </Text>
+    <View className="gap-2.5">
+      <View className="flex-row items-center justify-between px-1">
+        <Text
+          accessibilityRole="header"
+          className="text-lg font-semibold text-black dark:text-white"
+        >
+          {title}
+        </Text>
+        {status}
+      </View>
       {children}
     </View>
   );
@@ -40,7 +48,7 @@ export function Section({
 
 export function Card({ children }: { children: ReactNode }) {
   return (
-    <View className="gap-3 rounded-lg border border-[#E5E5EA] p-4 dark:border-[#38383A]">
+    <View className="gap-3 rounded-xl bg-white p-4 dark:bg-[#1C1C1E]">
       {children}
     </View>
   );
@@ -57,7 +65,7 @@ export function CardHeader({
   return (
     <View className="flex-row items-center justify-between gap-3">
       <Text
-        className="flex-1 text-sm font-semibold text-black dark:text-white"
+        className="flex-1 text-sm text-black dark:text-white"
         numberOfLines={1}
       >
         {title}
@@ -71,7 +79,7 @@ export function CardHeader({
   );
 }
 
-/** Dashed button at the end of a section, e.g. "Add a role". */
+/** Button at the end of a section, e.g. "Add a role". */
 export function AddButton({
   label,
   onPress,
@@ -82,7 +90,8 @@ export function AddButton({
   return (
     <Pressable
       onPress={onPress}
-      className="items-center rounded-lg border border-dashed border-[#C7C7CC] py-3 active:opacity-70 dark:border-[#38383A]"
+      accessibilityRole="button"
+      className="min-h-[52px] items-center justify-center rounded-xl bg-white px-4 py-3 active:bg-[#E5E5EA] dark:bg-[#1C1C1E] dark:active:bg-[#2C2C2E]"
     >
       <Text className="text-sm font-semibold text-sky dark:text-sky-dark">
         {label}
@@ -110,8 +119,9 @@ export function Field({
 
   return (
     <View className="gap-1.5">
-      <Text className="text-xs text-[#8E8E93]">{label}</Text>
-      <BottomSheetTextInput
+      <Text className="text-xs text-[#6D6D72] dark:text-[#98989F]">{label}</Text>
+      <TextInput
+        accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}
         editable={editable}
