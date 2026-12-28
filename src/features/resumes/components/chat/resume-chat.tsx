@@ -219,7 +219,6 @@ export default function ResumeChat({
       </View>
 
       <View
-        style={{ boxShadow: dark ? undefined : "0 2px 18px rgba(0, 0, 0, 0.1)" }}
         className="mx-4 mb-2.5 flex-row items-end gap-2 rounded-[26px] bg-white p-1.5 pl-5 dark:bg-[#1C1C1E]"
       >
         <TextInput

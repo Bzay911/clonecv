@@ -22,6 +22,7 @@ import ResumePreview from "@/features/resumes/components/resume-preview";
 import ResumeTabBar, {
   type ResumeTab,
 } from "@/features/resumes/components/resume-tab-bar";
+import TabPane from "@/features/resumes/components/tab-pane";
 import { useResume } from "@/features/resumes/queries/get-resume";
 import {
   saveDesignLayout,
@@ -66,6 +67,8 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
   const queryClient = useQueryClient();
   const downloadResumePdf = useDownloadResumePdf();
   const [tab, setTab] = useState<ResumeTab>("chat");
+  // Tabs opened so far. They stay alive while hidden, so going back to one is quick.
+  const [opened, setOpened] = useState<ResumeTab[]>(["chat"]);
   const [previewOpen, setPreviewOpen] = useState(false);
   const dark = useColorScheme() === "dark";
   const headerHeight = useHeaderHeight();
@@ -205,6 +208,10 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
   const content = draft ?? resume.content;
   const layout = layoutDraft ?? resume.designLayout;
   const openPreview = () => setPreviewOpen(true);
+  const openTab = (next: ResumeTab) => {
+    if (!opened.includes(next)) setOpened([...opened, next]);
+    setTab(next);
+  };
 
   return (
     <>
@@ -241,7 +248,7 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
         keyboardVerticalOffset={headerHeight}
         className="flex-1 bg-[#F2F2F7] dark:bg-black"
       >
-        {tab === "chat" && (
+        <TabPane active={tab === "chat"}>
           <ResumeChat
             content={content}
             layout={layout}
@@ -262,27 +269,31 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
               );
             }}
           />
+        </TabPane>
+        {opened.includes("edit") && (
+          <TabPane active={tab === "edit"}>
+            <EditPanel
+              content={content}
+              onChange={updateContent}
+              saveStatus={autosave.status}
+              onRetry={autosave.retry}
+            />
+          </TabPane>
         )}
-        {tab === "edit" && (
-          <EditPanel
-            content={content}
-            onChange={updateContent}
-            saveStatus={autosave.status}
-            onRetry={autosave.retry}
-          />
-        )}
-        {tab === "design" && (
-          <ResumeDesignLayout
-            designLayout={layout}
-            onChange={updateLayout}
-            saveStatus={layoutAutosave.status}
-            onRetry={layoutAutosave.retry}
-          />
+        {opened.includes("design") && (
+          <TabPane active={tab === "design"}>
+            <ResumeDesignLayout
+              designLayout={layout}
+              onChange={updateLayout}
+              saveStatus={layoutAutosave.status}
+              onRetry={layoutAutosave.retry}
+            />
+          </TabPane>
         )}
 
         {/* Out of the way while typing */}
         {!(keyboardOpen && liftForKeyboard) && (
-          <ResumeTabBar active={tab} onChange={setTab} />
+          <ResumeTabBar active={tab} onChange={openTab} />
         )}
       </KeyboardAvoidingView>
 
