@@ -10,13 +10,11 @@ import {
   Pressable,
   Text,
   useColorScheme,
-  View,
 } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 
 import ResumeChat from "@/features/resumes/components/chat/resume-chat";
 import ResumeDesignLayout from "@/features/resumes/components/design/resume-design";
-import DownloadButton from "@/features/resumes/components/download-button";
 import EditPanel from "@/features/resumes/components/edit/edit-panel";
 import ResumePreview from "@/features/resumes/components/resume-preview";
 import ResumeTabBar, {
@@ -43,6 +41,9 @@ import { useResumeChat } from "@/features/resumes/hooks/use-resume-chat";
 import { useAutosave } from "@/features/resumes/hooks/use-autosave";
 import { useKeyboardOpen } from "@/features/resumes/hooks/use-keyboard-open";
 import { useDownloadResumePdf } from "@/features/resumes/queries/download-resume-pdf";
+
+// iPhone shows PDFs in its own viewer. Android would leave the app for that, so it gets our pop-up.
+const HAS_PDF_VIEWER = Platform.OS === "ios";
 
 const AI_EDIT_SECTIONS = {
   basics: "Personal information",
@@ -207,7 +208,11 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
   const text = dark ? "#FFFFFF" : "#000000";
   const content = draft ?? resume.content;
   const layout = layoutDraft ?? resume.designLayout;
-  const openPreview = () => setPreviewOpen(true);
+  const openingPdf = downloadResumePdf.isPending;
+  const openResume = () => {
+    if (!HAS_PDF_VIEWER) setPreviewOpen(true);
+    else if (!openingPdf) onDownload();
+  };
   const openTab = (next: ResumeTab) => {
     if (!opened.includes(next)) setOpened([...opened, next]);
     setTab(next);
@@ -223,21 +228,25 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
           headerTintColor: text,
           headerTitleStyle: { color: text },
           headerRight: () => (
-            <View className="flex-row items-center gap-1">
-              <Pressable
-                onPress={openPreview}
-                accessibilityRole="button"
-                accessibilityLabel="View resume"
-                hitSlop={4}
-                className="h-10 w-10 items-center justify-center"
-              >
-                <Ionicons name="eye-outline" size={24} color={text} />
-              </Pressable>
-              <DownloadButton
-                busy={downloadResumePdf.isPending}
-                onPress={onDownload}
-              />
-            </View>
+            <Pressable
+              onPress={openResume}
+              disabled={openingPdf}
+              accessibilityRole="button"
+              accessibilityLabel="View or download resume"
+              accessibilityState={{ busy: openingPdf, disabled: openingPdf }}
+              hitSlop={4}
+              className="h-10 w-20 flex-row items-center justify-center gap-1.5"
+            >
+              {openingPdf ? (
+                <ActivityIndicator size="small" color={text} />
+              ) : (
+                <>
+                  <Ionicons name="eye-outline" size={24} color={text} />
+                  <Text className="text-lg text-[#6D6D72] dark:text-[#98989F]">/</Text>
+                  <Ionicons name="download-outline" size={22} color={text} />
+                </>
+              )}
+            </Pressable>
           ),
         }}
       />
@@ -252,7 +261,7 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
           <ResumeChat
             content={content}
             layout={layout}
-            onOpenResume={openPreview}
+            onOpenResume={openResume}
             messages={chat.messages}
             busy={chat.status === "submitted" || chat.status === "streaming"}
             failed={chat.status === "error"}
@@ -297,14 +306,16 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
         )}
       </KeyboardAvoidingView>
 
-      <ResumePreview
-        visible={previewOpen}
-        onClose={() => setPreviewOpen(false)}
-        content={content}
-        layout={layout}
-        downloading={downloadResumePdf.isPending}
-        onDownload={onDownload}
-      />
+      {!HAS_PDF_VIEWER && (
+        <ResumePreview
+          visible={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          content={content}
+          layout={layout}
+          downloading={openingPdf}
+          onDownload={onDownload}
+        />
+      )}
     </>
   );
 }

@@ -2,7 +2,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import {
   Modal,
-  Platform,
   Pressable,
   Text,
   useColorScheme,
@@ -15,11 +14,15 @@ import { ResumableZoom } from "react-native-zoom-toolkit";
 
 import type { ResumeContent, ResumeLayout } from "../types/types";
 import DownloadButton from "./download-button";
-import GlassCircle from "./glass-circle";
 import ResumePage, { PAGE_WIDTH } from "./resume-page";
 
 // The page starts clear of the floating buttons, with the same gap below so it stays centred.
 const BUTTONS_HEIGHT = 68;
+
+// See-through circle behind each floating button
+const CIRCLE =
+  "h-11 w-11 items-center justify-center rounded-full bg-white/80 dark:bg-[#3A3A3C]/80";
+const CIRCLE_SHADOW = { boxShadow: "0 2px 12px rgba(0, 0, 0, 0.12)" };
 
 type ResumePreviewProps = {
   visible: boolean;
@@ -30,7 +33,7 @@ type ResumePreviewProps = {
   onDownload: () => void;
 };
 
-/** The whole resume in a pop-up, with pinch to zoom. */
+/** The whole resume in a pop-up, with pinch to zoom. Android only: iPhone opens the PDF instead. */
 export default function ResumePreview({
   visible,
   onClose,
@@ -49,8 +52,7 @@ export default function ResumePreview({
       visible={visible}
       onRequestClose={onClose}
       animationType="slide"
-      presentationStyle="pageSheet"
-      // Android draws this full screen, so let it reach the edges like the rest of the app.
+      // Let it reach the edges like the rest of the app.
       statusBarTranslucent
       navigationBarTranslucent
     >
@@ -59,8 +61,7 @@ export default function ResumePreview({
         <View
           className="flex-1 bg-[#F2F2F7] dark:bg-[#1C1C1E]"
           style={{
-            // On iOS the pop-up already starts below the status bar.
-            paddingTop: Platform.OS === "android" ? insets.top : 0,
+            paddingTop: insets.top,
             paddingBottom: Math.max(insets.bottom, 12),
           }}
         >
@@ -80,12 +81,12 @@ export default function ResumePreview({
               />
             </ResumableZoom>
 
-            {/* Float over the page, so the glass has something to show when you zoom in. */}
+            {/* Float over the page, so it can use the whole screen when you zoom in. */}
             <View
               pointerEvents="box-none"
-              className="absolute inset-x-0 top-0 flex-row justify-between p-3"
+              className="absolute inset-x-0 top-0 flex-row justify-between p-4"
             >
-              <GlassCircle>
+              <View style={CIRCLE_SHADOW} className={CIRCLE}>
                 <Pressable
                   onPress={onClose}
                   accessibilityRole="button"
@@ -99,10 +100,10 @@ export default function ResumePreview({
                     color={dark ? "#FFFFFF" : "#000000"}
                   />
                 </Pressable>
-              </GlassCircle>
-              <GlassCircle>
+              </View>
+              <View style={CIRCLE_SHADOW} className={CIRCLE}>
                 <DownloadButton busy={downloading} onPress={onDownload} />
-              </GlassCircle>
+              </View>
             </View>
           </View>
 
