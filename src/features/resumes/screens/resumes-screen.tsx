@@ -10,13 +10,12 @@ import {
     Modal,
     Platform,
     Pressable,
-    Text,
-    TextInput,
     useColorScheme,
     View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Text, TextInput } from "@/components/ui/text";
 import EmptyState from "@/components/empty-state";
 import { useCreateResume } from "@/features/resumes/queries/create-resume";
 import { useDeleteResume } from "@/features/resumes/queries/delete-resume";

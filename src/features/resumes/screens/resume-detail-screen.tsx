@@ -8,11 +8,12 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  Text,
   useColorScheme,
 } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { Text } from "@/components/ui/text";
+import { AppFont } from "@/constants/theme";
 import ResumeChat from "@/features/resumes/components/chat/resume-chat";
 import ResumeDesignLayout from "@/features/resumes/components/design/resume-design";
 import EditPanel from "@/features/resumes/components/edit/edit-panel";
@@ -226,7 +227,7 @@ export default function ResumeDetailScreen({ id }: { id: string }) {
           headerShadowVisible: false,
           headerStyle: { backgroundColor: dark ? "#000000" : "#F2F2F7" },
           headerTintColor: text,
-          headerTitleStyle: { color: text },
+          headerTitleStyle: { color: text, fontFamily: AppFont, fontWeight: "600" },
           headerRight: () => (
             <Pressable
               onPress={openResume}

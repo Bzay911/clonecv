@@ -1,4 +1,6 @@
-import { TextInput, type TextInputProps } from "react-native";
+import { type TextInputProps } from "react-native";
+
+import { TextInput } from "@/components/ui/text";
 
 export function JobDescriptionInput({
   className = "",

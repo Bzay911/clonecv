@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
-import { Pressable, Text, useColorScheme, View } from 'react-native';
+import { Pressable, useColorScheme, View } from 'react-native';
+
+import { Text } from '@/components/ui/text';
 
 type RowProps = {
   icon: ComponentProps<typeof Ionicons>['name'];

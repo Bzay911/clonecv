@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
+import { Text } from '@/components/ui/text';
 import { useCounts, useMe } from '@/features/account/queries';
 import { authClient } from '@/lib/auth-client';
 

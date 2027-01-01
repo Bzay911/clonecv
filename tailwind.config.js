@@ -19,6 +19,8 @@ module.exports = {
       '3xl': ['34px', { lineHeight: '40px' }],
     },
     extend: {
+      // The app's font. Loaded in src/app/_layout.tsx, used by src/components/ui/text.tsx.
+      fontFamily: { sans: ['Albert Sans'] },
       // CloneCV design-system tokens. Use with `dark:` for the dark values,
       // e.g. `bg-surface dark:bg-surface-dark`.
       colors: {

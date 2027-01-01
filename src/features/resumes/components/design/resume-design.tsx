@@ -4,13 +4,12 @@ import {
   Image,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   useColorScheme,
   View,
 } from "react-native";
 import Sortable, { type SortableGridRenderItem } from "react-native-sortables";
 
+import { Text, TextInput } from "@/components/ui/text";
 import EdgeFade from "../edge-fade";
 import SaveIndicator from "../save-indicator";
 import type { SaveStatus } from "../../hooks/use-autosave";

@@ -8,12 +8,11 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Text, TextInput } from '@/components/ui/text';
 import { useTheme } from '@/hooks/use-theme';
 import { authClient } from '@/lib/auth-client';
 
@@ -71,23 +70,6 @@ export default function LoginScreen() {
           </View>
 
           <View className="gap-5">
-            <Pressable
-              accessibilityRole="button"
-              className="h-[52px] flex-row items-center justify-center gap-2.5 rounded-md border border-line bg-surface-raised active:bg-surface-sunken dark:border-line-dark dark:bg-surface-raised-dark dark:active:bg-surface-sunken-dark">
-              <Text className="text-lg font-bold text-[#4285F4]">G</Text>
-              <Text className="text-sm font-semibold text-ink dark:text-ink-dark">
-                Continue with Google
-              </Text>
-            </Pressable>
-
-            <View className="flex-row items-center gap-4">
-              <View className="h-px flex-1 bg-line dark:bg-line-dark" />
-              <Text className="text-xs font-semibold tracking-[1px] text-ink-muted dark:text-ink-muted-dark">
-                OR
-              </Text>
-              <View className="h-px flex-1 bg-line dark:bg-line-dark" />
-            </View>
-
             <View className="gap-2">
               <Text className="text-sm font-semibold text-ink dark:text-ink-dark">
                 Email

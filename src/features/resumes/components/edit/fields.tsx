@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { Alert, Pressable, Text, TextInput, useColorScheme, View } from "react-native";
+import { Alert, Pressable, useColorScheme, View } from "react-native";
+
+import { Text, TextInput } from "@/components/ui/text";
 import type { ResumeContent } from "../../types/types";
 
 /** Every section form receives the whole content and sends back a new whole content. */

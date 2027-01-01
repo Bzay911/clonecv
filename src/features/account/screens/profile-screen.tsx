@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack } from 'expo-router';
 import { Alert, Pressable, ScrollView, useColorScheme } from 'react-native';
 
+import { AppFont } from '@/constants/theme';
 import { useCareerProfile, useDeleteAccount, useMe } from '@/features/account/queries';
 import { authClient } from '@/lib/auth-client';
 
@@ -45,7 +46,7 @@ export default function ProfileScreen() {
       <Stack.Screen
         options={{
           headerStyle: { backgroundColor: dark ? '#000000' : '#F2F2F7' },
-          headerTitleStyle: { color: text },
+          headerTitleStyle: { color: text, fontFamily: AppFont, fontWeight: '600' },
           headerLeft: () => (
             <Pressable
               accessibilityRole="button"

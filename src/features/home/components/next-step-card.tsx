@@ -1,7 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Link } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
+import { Text } from "@/components/ui/text";
 import { Colors } from "@/constants/theme";
 import type { Application } from "@/features/applications/types/types";
 

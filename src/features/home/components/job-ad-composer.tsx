@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, useColorScheme, View } from "react-native";
 
+import { Text } from "@/components/ui/text";
 import { Colors } from "@/constants/theme";
 import { JobDescriptionInput } from "@/features/applications/lib/job-description-input";
 

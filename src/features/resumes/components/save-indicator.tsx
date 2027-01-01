@@ -1,7 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, useColorScheme, View } from "react-native";
 import { useState, useEffect } from "react";
 
+import { Text } from "@/components/ui/text";
 import type { SaveStatus } from "../hooks/use-autosave";
 
 export default function SaveIndicator({

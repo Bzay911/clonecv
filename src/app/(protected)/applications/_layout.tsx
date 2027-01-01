@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { Platform } from 'react-native';
 
+import { AppFont } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
 export default function ApplicationsLayout() {
@@ -13,8 +14,8 @@ export default function ApplicationsLayout() {
         headerLargeTitleEnabled: true,
         headerShadowVisible: false,
         headerLargeTitleShadowVisible: false,
-        headerTitleStyle: { color: text },
-        headerLargeTitleStyle: { color: text, fontSize: 30, fontWeight: '700' },
+        headerTitleStyle: { color: text, fontFamily: AppFont, fontWeight: '600' },
+        headerLargeTitleStyle: { color: text, fontFamily: AppFont, fontSize: 30, fontWeight: '700' },
         headerTintColor: text,
         ...(Platform.OS === 'ios'
           ? { headerTransparent: true }

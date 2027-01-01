@@ -6,11 +6,11 @@ import {
   Modal,
   Platform,
   Pressable,
-  Text,
   useColorScheme,
   View,
 } from "react-native";
 
+import { Text } from "@/components/ui/text";
 import EmptyState from "@/components/empty-state";
 import { JobDescriptionInput } from "@/features/applications/lib/job-description-input";
 import { useCreateApplication } from "@/features/applications/queries/create-application";

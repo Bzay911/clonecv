@@ -3,7 +3,6 @@ import { useState } from "react";
 import {
   Modal,
   Pressable,
-  Text,
   useColorScheme,
   useWindowDimensions,
   View,
@@ -12,6 +11,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ResumableZoom } from "react-native-zoom-toolkit";
 
+import { Text } from "@/components/ui/text";
 import type { ResumeContent, ResumeLayout } from "../types/types";
 import DownloadButton from "./download-button";
 import ResumePage, { PAGE_WIDTH } from "./resume-page";

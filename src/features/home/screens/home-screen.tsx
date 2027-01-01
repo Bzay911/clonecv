@@ -6,12 +6,12 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  Text,
   useColorScheme,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Text } from "@/components/ui/text";
 import { Colors } from "@/constants/theme";
 import { useMe } from "@/features/account/queries";
 import { useApplications } from "@/features/applications/queries/get-all-applications";

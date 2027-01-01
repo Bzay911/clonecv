@@ -1,7 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
-import { Pressable, Text, useColorScheme, View } from "react-native";
+import { Pressable, useColorScheme, View } from "react-native";
 
+import { Text } from "@/components/ui/text";
 import { FONT_FAMILIES } from "./design-constants";
 import OptionRow from "./option-row";
 

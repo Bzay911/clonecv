@@ -6,12 +6,11 @@ import {
   type NativeSyntheticEvent,
   Pressable,
   ScrollView,
-  Text,
-  TextInput,
   useColorScheme,
   View,
 } from "react-native";
 
+import { Text, TextInput } from "@/components/ui/text";
 import type { ChatMessage, ResumeContent, ResumeLayout } from "../../types/types";
 import EdgeFade from "../edge-fade";
 import ResumePage from "../resume-page";

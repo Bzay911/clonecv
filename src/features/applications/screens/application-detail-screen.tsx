@@ -5,12 +5,11 @@ import {
   ActivityIndicator,
   Pressable,
   ScrollView,
-  Text,
   View,
   useColorScheme,
-  TextInput,
 } from "react-native";
 
+import { Text, TextInput } from "@/components/ui/text";
 import { useDownloadResumePdf } from "@/features/resumes/queries/download-resume-pdf";
 import { getFitLabel } from "../lib/get-fit-label";
 import { selectOption } from "../lib/select-option";

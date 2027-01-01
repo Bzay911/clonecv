@@ -7,6 +7,9 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
+/** The app's font, for places that can't use classes, like headers. Same name in tailwind.config.js. */
+export const AppFont = 'Albert Sans';
+
 // CloneCV design-system tokens (from the "CloneCV mobile app" design).
 export const Colors = {
   light: {
